@@ -20,8 +20,8 @@ const ready = getApp().catch((err) => {
 });
 
 export default async function handler(req, res) {
-  // Normalise: the rewrite forwards "/x/y" as "/api/x/y" -> restore "/x/y".
-  console.log('[btn-debug] handler entry req.url =', JSON.stringify(req.url));
+  // Normalise: when this function is used as a catch-all behind rewrites,
+  // "/x/y" arrives as "/api/x/y" -> restore the original path.
   const url = req.url || '/';
   const qi = url.indexOf('?');
   const path = qi === -1 ? url : url.slice(0, qi);
@@ -31,7 +31,6 @@ export default async function handler(req, res) {
   } else if (path.startsWith('/api/')) {
     req.url = path.slice(4) + query;
   }
-  console.log('[btn-debug] after normalise req.url =', JSON.stringify(req.url));
   const app = await ready;
   await app.dispatch(req, res);
 }
