@@ -7,12 +7,15 @@ for all **54 African countries** — built on a strict **administrator-controlle
 model: only the administrator can upload, edit or delete configuration files.
 Users browse, search and download.
 
+**Live deployment:** https://black-tech-net.vercel.app
+**Repository:** https://github.com/waynekipkoech254/black-tech-net
+
 | | |
 |---|---|
-| Stack | Node.js ≥ 22.5 · SQLite (`node:sqlite`) — **zero npm dependencies** |
+| Stack | Node.js ≥ 22.5 · SQLite (`node:sqlite`) — core has **zero npm dependencies** |
 | Auth | scrypt password hashing · DB-backed sessions · role-based access control |
-| Storage | SQLite database + uploaded files on disk (persist across restarts) |
-| Frontend | Server-rendered pages · glassmorphism dark theme · vanilla JS · responsive |
+| Storage | Vercel: Turso (hosted SQLite) + Vercel Blob · Self-hosted: SQLite + disk |
+| Frontend | Server-rendered pages · animated splash screen · glassmorphism dark theme · responsive |
 
 ---
 
@@ -103,7 +106,26 @@ Vercel deployment uses two managed services:
 - **Vercel Blob** — persistent object storage for the administrator's uploaded
   configuration files and thumbnails. Free tier: 1 GB (thousands of configs).
 
-**Steps:**
+**Already deployed** at https://black-tech-net.vercel.app (uploads persist in
+Vercel Blob). To attach the persistent database and make user accounts,
+configurations and history survive instance recycling:
+
+1. Create a free database at [turso.tech](https://turso.tech):
+   ```bash
+   turso db create blacktechnet
+   turso db show blacktechnet --url    # libsql://…url
+   turso db tokens create blacktechnet # auth token
+   ```
+2. In the Vercel project → Settings → Environment Variables, add:
+   - `TURSO_DATABASE_URL` = the `libsql://…` URL
+   - `TURSO_AUTH_TOKEN` = the token
+3. Redeploy. The app detects Turso automatically, creates all tables and
+   seeds (54 countries, admin account, demo content) on first boot.
+
+Without Turso the site still works fully, but the database lives in the
+function's `/tmp` (ephemeral per instance) — fine for previews, not production.
+
+**Fresh deployment steps:**
 
 1. **Create the database** (one-time, free):
    ```bash
