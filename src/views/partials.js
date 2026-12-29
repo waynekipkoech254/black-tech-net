@@ -5,25 +5,14 @@ export function icon(name, cls = '') {
   return `<svg class="icon ${cls}" aria-hidden="true" focusable="false"><use href="/img/icons.svg#${name}"></use></svg>`;
 }
 
+/** Official brand emblem (globe + network wings) from the brand image. */
 export function logoMark(cls = '') {
-  return `<svg class="logo-mark ${cls}" viewBox="0 0 64 64" role="img" aria-label="BLACK TECH NET logo">
-<defs>
-<linearGradient id="btn-g" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#00a8ff"/><stop offset="1" stop-color="#8b5cf6"/>
-</linearGradient>
-</defs>
-<path d="M32 3 57 12v19c0 15.5-11 25.4-25 30C18 56.4 7 46.5 7 31V12Z" fill="#0b0e17" stroke="url(#btn-g)" stroke-width="2.6"/>
-<path d="M22 25.5 32 18.5l10 7M22 25.5l5.5 12.5M42 25.5 36.5 38M27.5 38 32 18.5M36.5 38l-9 0" stroke="url(#btn-g)" stroke-width="1.6" fill="none" opacity=".75"/>
-<g fill="url(#btn-g)">
-<circle cx="32" cy="18.5" r="3.2"/>
-<circle cx="22" cy="25.5" r="2.4"/>
-<circle cx="42" cy="25.5" r="2.4"/>
-<circle cx="27.5" cy="38" r="2.4"/>
-<circle cx="36.5" cy="38" r="2.4"/>
-</g>
-<path d="M27.5 38 32 45.5 36.5 38" stroke="url(#btn-g)" stroke-width="1.6" fill="none" opacity=".85"/>
-<circle cx="32" cy="45.5" r="3" fill="url(#btn-g)"/>
-</svg>`;
+  return `<img class="logo-mark ${cls}" src="/images/logo-mark.jpg" alt="" width="464" height="276" decoding="async">`;
+}
+
+/** Full official logo: emblem + tagline + BLACK TECH NET wordmark. */
+export function logoFull(cls = '') {
+  return `<img class="logo-full ${cls}" src="/images/logo.jpg" alt="BLACK TECH NET — Connecting Africa Through Smart VPN Technology" width="702" height="702" decoding="async">`;
 }
 
 export function logoWord() {

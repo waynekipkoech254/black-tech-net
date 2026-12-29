@@ -309,7 +309,7 @@ export function createApp({ publicDir, notFoundHandler, errorHandler, middleware
       if (middleware) await middleware(ctx);
 
       const p = ctx.path;
-      if (p === '/favicon.ico') return ctx.serveStatic('img/favicon.svg');
+      if (p === '/favicon.ico') return ctx.serveStatic('img/favicon.png');
       if (p.startsWith('/css/') || p.startsWith('/js/') || p.startsWith('/img/') || p.startsWith('/flags/') || p.startsWith('/images/')) {
         return ctx.serveStatic(p.slice(1));
       }

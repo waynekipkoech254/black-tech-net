@@ -23,7 +23,7 @@ export function renderPage(ctx, page) {
     noIndex = false
   } = page;
   const canonical = `${config.baseUrl}${ctx.path === '/' ? '/' : ctx.path}`;
-  const ogImage = `${config.baseUrl}/images/black-tech-net-social-preview.jpg`;
+  const ogImage = `${config.baseUrl}/images/logo.jpg`;
 
   return `<!doctype html>
 <html lang="en">
@@ -42,15 +42,16 @@ ${noIndex ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="cano
 <meta property="og:image" content="${esc(ogImage)}">
 <meta property="og:image:secure_url" content="${esc(ogImage)}">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="BLACK TECH NET — African VPN Configuration Hub">
+<meta property="og:image:width" content="702">
+<meta property="og:image:height" content="702">
+<meta property="og:image:alt" content="BLACK TECH NET logo — Connecting Africa Through Smart VPN Technology">
 <meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(ogImage)}">
-<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preload" as="image" href="/images/logo.jpg" fetchpriority="high">
 <link rel="stylesheet" href="/css/style.css">
 </head>

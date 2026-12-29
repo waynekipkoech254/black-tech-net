@@ -1,7 +1,7 @@
 // BLACK TECH NET - static content pages: About, Contact, FAQ, Privacy, Terms.
 import { esc } from '../utils.js';
 import { config } from '../env.js';
-import { icon, logoMark } from './partials.js';
+import { icon, logoFull } from './partials.js';
 
 export const FAQS = [
   {
@@ -48,7 +48,7 @@ export function aboutView() {
 </div>
 <section class="section"><div class="container prose">
   <div class="card about-hero-card">
-    ${logoMark('about-logo')}
+    ${logoFull('about-logo')}
     <div>
       <h2>Connecting Africa Through Smart VPN Technology.</h2>
       <p class="muted">BLACK TECH NET exists to give every African internet user a single, trustworthy place to find working VPN configuration files for their country — without hunting through forums or risking malware.</p>

@@ -25,7 +25,8 @@ export function renderAdmin(ctx, page) {
 <title>${esc(title)} · Admin · BLACK TECH NET</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#05060a">
-<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="admin-body">

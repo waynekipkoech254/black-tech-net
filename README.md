@@ -315,10 +315,11 @@ black-tech-net/
 │   ├── css/style.css         # premium dark glassmorphism theme
 │   ├── js/main.js, admin.js  # splash screen, canvas, progressive enhancement
 │   ├── img/                  # logo, favicon, icons, OG banner
-│   ├── images/               # social sharing preview (1200x630 JPEG)
+│   ├── images/               # logo.jpg (full brand logo, also the share image) + emblem mark
 │   └── flags/                # 54 country flag SVGs (CC0)
 ├── scripts/
-│   ├── e2e-test.mjs          # 96-assertion end-to-end test suite
+│   ├── e2e-test.mjs          # end-to-end test suite
+│   ├── make-logo-assets.py   # builds logo.jpg / logo-mark.jpg / favicons from the brand image
 │   ├── make-social-preview.py
 │   └── make-og-banner.py
 └── data/                     # created at runtime (self-hosted): blacktech.db + uploads/

@@ -32,7 +32,7 @@
 
 /* ---------- reset & base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: #05060a; }
 body {
   margin: 0;
   font-family: var(--font);
@@ -182,7 +182,7 @@ code { font-family: var(--mono); font-size: .88em; background: rgba(0, 168, 255,
 }
 .nav-wrap { display: flex; align-items: center; gap: 1.6rem; padding: .8rem 0; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; }
-.brand-mark { width: 38px; height: 38px; filter: drop-shadow(0 0 10px rgba(0, 168, 255, .45)); }
+.brand-mark { width: auto; height: 40px; filter: drop-shadow(0 0 10px rgba(255, 176, 32, .4)); }
 .brand-word { font-weight: 800; font-size: 1.02rem; letter-spacing: .04em; line-height: 1.1; }
 .brand-black { color: var(--text); }
 .brand-net { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -239,6 +239,21 @@ code { font-family: var(--mono); font-size: .88em; background: rgba(0, 168, 255,
 }
 .hero-stat b { display: block; font-size: 1.55rem; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero-stat span { color: var(--muted); font-size: .82rem; }
+
+/* compact hero on phones: the 4 stats become a tight 2x2 grid so the
+   hero stays one screen tall with no sparse vertical stretch */
+@media (max-width: 640px) {
+  .hero { padding: 2.8rem 0 2.3rem; }
+  .hero-badge { margin-bottom: 1.1rem; }
+  .hero-sub { margin-bottom: 1.6rem; }
+  .hero-cta { gap: .7rem; margin-bottom: 1.7rem; }
+  .hero-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: .75rem .4rem; padding: .8rem .4rem;
+  }
+  .hero-stat b { font-size: 1.3rem; }
+  .hero-stat span { font-size: .74rem; }
+}
 
 /* ---------- sections ---------- */
 .section { padding: clamp(3rem, 7vw, 5.5rem) 0; }
@@ -475,7 +490,7 @@ select.input option { background: var(--panel-2); color: var(--text); }
 /* ---------- auth pages ---------- */
 .auth-wrap { display: grid; grid-template-columns: 1fr 1.1fr; min-height: calc(100vh - 130px); max-width: 1080px; margin: 0 auto; gap: 2.5rem; align-items: center; padding: 2.5rem 4%; }
 .auth-visual { text-align: center; padding: 2rem; }
-.auth-logo { width: 92px; height: 92px; margin: 0 auto 1.4rem; filter: drop-shadow(0 0 26px rgba(0, 168, 255, .5)); }
+.auth-logo { width: 104px; height: auto; margin: 0 auto 1.4rem; filter: drop-shadow(0 0 26px rgba(255, 176, 32, .45)); }
 .auth-visual h2 { font-size: 1.9rem; }
 .auth-visual p { color: var(--muted); }
 .auth-points { list-style: none; padding: 0; margin: 1.6rem auto 0; display: inline-grid; gap: .8rem; text-align: left; }
@@ -489,7 +504,7 @@ select.input option { background: var(--panel-2); color: var(--text); }
 .admin-login-wrap { min-height: calc(100vh - 200px); display: flex; align-items: center; justify-content: center; padding: 3rem 4%; }
 .admin-login-card { max-width: 440px; width: 100%; text-align: center; padding: 2.4rem; }
 .admin-login-card .auth-form { text-align: left; }
-.admin-login-logo { width: 74px; height: 74px; margin: 0 auto 1rem; filter: drop-shadow(0 0 20px rgba(139, 92, 246, .5)); }
+.admin-login-logo { width: 88px; height: auto; margin: 0 auto 1rem; filter: drop-shadow(0 0 20px rgba(255, 176, 32, .45)); }
 .admin-login-note { display: flex; align-items: center; justify-content: center; gap: .5em; color: var(--muted); font-size: .78rem; margin-top: 1.4rem; }
 
 /* ---------- user dashboard ---------- */
@@ -720,7 +735,7 @@ body.splash-lock { overflow: hidden; height: 100vh; }
 .prose li { margin-bottom: .45rem; }
 .prose strong { color: var(--text); }
 .about-hero-card { display: flex; gap: 1.8rem; align-items: center; padding: 1.8rem; margin-bottom: 2rem; flex-wrap: wrap; }
-.about-logo { width: 84px; height: 84px; flex-shrink: 0; filter: drop-shadow(0 0 22px rgba(0, 168, 255, .45)); }
+.about-logo { width: 168px; height: auto; flex-shrink: 0; filter: drop-shadow(0 0 24px rgba(255, 176, 32, .4)); }
 .about-hero-card h2 { margin: 0 0 .4em; }
 .about-hero-card p { margin: 0; }
 

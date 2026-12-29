@@ -83,22 +83,27 @@ async function main() {
 
   // Open Graph / social sharing metadata
   ok('og:title present', r.text.includes('property="og:title"'));
-  ok('og:image with absolute URL to social preview', /property="og:image" content="http[^"]+\/images\/black-tech-net-social-preview\.jpg"/.test(r.text));
-  ok('og:image dimensions declared', r.text.includes('property="og:image:width" content="1200"') && r.text.includes('property="og:image:height" content="630"'));
+  ok('og:image points to the official logo (absolute URL)', /property="og:image" content="http[^"]+\/images\/logo\.jpg"/.test(r.text));
+  ok('og:image dimensions declared', r.text.includes('property="og:image:width" content="702"') && r.text.includes('property="og:image:height" content="702"'));
   ok('og:url, og:type, og:site_name present', r.text.includes('property="og:url"') && r.text.includes('property="og:type"') && r.text.includes('property="og:site_name"'));
-  ok('twitter:card large image + twitter:image', r.text.includes('twitter:card" content="summary_large_image"') && r.text.includes('name="twitter:image"'));
+  ok('twitter:card summary + twitter:image is the logo', r.text.includes('twitter:card" content="summary"') && r.text.includes('name="twitter:image"') && r.text.includes('/images/logo.jpg'));
   const countryPage = await req('GET', '/countries/ke');
   ok('Country page has unique og:title', countryPage.text.includes('Kenya VPN Configurations'));
   const cfgPage = await req('GET', '/configurations?q=kenya');
-  ok('Search page has og:image too', cfgPage.text.includes('black-tech-net-social-preview.jpg'));
+  ok('Search page has og:image too', cfgPage.text.includes('/images/logo.jpg'));
 
-  // Social preview image file (binary-safe check)
-  const imgRes = await fetch(`${BASE}/images/black-tech-net-social-preview.jpg`);
+  // Brand assets (binary-safe checks)
+  const imgRes = await fetch(`${BASE}/images/logo.jpg`);
   const imgBuf = Buffer.from(await imgRes.arrayBuffer());
-  ok('Social preview image served', imgRes.status === 200);
-  ok('Social preview correct MIME type', (imgRes.headers.get('content-type') || '').includes('image/jpeg'));
-  ok('Social preview is a real JPEG (SOI marker + size)', imgBuf[0] === 0xff && imgBuf[1] === 0xd8 && imgBuf.length > 30000);
-  ok('Social preview cached by browser', (imgRes.headers.get('cache-control') || '').includes('max-age=2592000'));
+  ok('Logo share image served', imgRes.status === 200);
+  ok('Logo correct MIME type', (imgRes.headers.get('content-type') || '').includes('image/jpeg'));
+  ok('Logo is a real JPEG (SOI marker + size)', imgBuf[0] === 0xff && imgBuf[1] === 0xd8 && imgBuf.length > 30000);
+  ok('Logo cached by browser', (imgRes.headers.get('cache-control') || '').includes('max-age=2592000'));
+  const markRes = await fetch(`${BASE}/images/logo-mark.jpg`);
+  ok('Brand emblem mark served', markRes.status === 200);
+  ok('Brand emblem used in nav', r.text.includes('/images/logo-mark.jpg'));
+  const favRes = await fetch(`${BASE}/img/favicon.png`);
+  ok('Favicon served', favRes.status === 200);
 
   r = await req('GET', '/countries');
   ok('GET /countries returns 200', r.status === 200);
