@@ -1,0 +1,22 @@
+# BLACK TECH NET - one-command deployment.
+# Usage: docker compose up -d
+services:
+  blacktechnet:
+    build: .
+    container_name: blacktechnet
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Change these for your deployment!
+      BASE_URL: https://your-domain.com
+      ADMIN_USERNAME: admin
+      ADMIN_EMAIL: admin@your-domain.com
+      ADMIN_PASSWORD: ChangeMe-Now-2026!
+      SEED_DEMO: "false"       # set true to preview with sample data
+      SECURE_COOKIES: "true"   # you are behind HTTPS
+    volumes:
+      - btn-data:/app/data     # database + uploaded files persist here
+
+volumes:
+  btn-data:

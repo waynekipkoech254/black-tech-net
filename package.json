@@ -1,0 +1,24 @@
+{
+  "name": "black-tech-net",
+  "version": "1.1.0",
+  "description": "BLACK TECH NET - Connecting Africa Through Smart VPN Technology. Admin-controlled VPN configuration distribution platform covering all 54 African countries.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node scripts/e2e-test.mjs"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "keywords": ["vpn", "africa", "openvpn", "wireguard", "configurations", "black tech net"],
+  "license": "MIT",
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@vercel/blob": "^1.5.1"
+  },
+  "comments": {
+    "note": "The application core is zero-dependency. The two packages above are lazily imported ONLY in serverless mode (Turso database / Vercel Blob storage). Local `node server.js` runs without installing them."
+  }
+}
