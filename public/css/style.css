@@ -648,28 +648,39 @@ select.input option { background: var(--panel-2); color: var(--text); }
 .splash-glow {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(420px 260px at 50% 38%, rgba(0, 168, 255, .12), transparent 70%),
-    radial-gradient(560px 320px at 50% 46%, rgba(139, 92, 246, .1), transparent 72%);
+    radial-gradient(480px 320px at 50% 44%, rgba(255, 176, 32, .12), transparent 70%),
+    radial-gradient(640px 420px at 50% 46%, rgba(255, 138, 0, .07), transparent 72%);
   animation: splashPulse 3.2s ease-in-out infinite;
 }
 @keyframes splashPulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 .splash-inner { position: relative; text-align: center; padding: 1rem; }
-.splash-logo { width: 104px; height: 104px; margin: 0 auto 1.7rem; filter: drop-shadow(0 0 26px rgba(0, 168, 255, .55)); animation: splashLogoIn .9s cubic-bezier(.22, 1.2, .36, 1) both; }
+.splash-logo-wrap {
+  position: relative;
+  width: clamp(206px, 52vw, 272px);
+  margin: 0 auto 1.9rem;
+  animation: splashLogoIn 1s cubic-bezier(.22, 1.2, .36, 1) both;
+}
+.splash-logo-wrap::before {
+  content: '';
+  position: absolute; inset: -16%;
+  z-index: 0;
+  background: radial-gradient(closest-side, rgba(255, 176, 32, .2), rgba(255, 138, 0, .06) 55%, transparent 75%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+.splash-logo-img {
+  position: relative; z-index: 1;
+  display: block; width: 100%; height: auto;
+  mix-blend-mode: screen; /* the logo's black canvas melts into the splash background */
+  animation: splashBreathe 5.2s 1.2s ease-in-out infinite;
+}
 @keyframes splashLogoIn {
-  0% { opacity: 0; transform: scale(.55) translateY(14px); filter: drop-shadow(0 0 0 rgba(0, 168, 255, 0)); }
+  0% { opacity: 0; transform: scale(.72) translateY(16px); }
   60% { opacity: 1; }
-  100% { opacity: 1; transform: scale(1) translateY(0); filter: drop-shadow(0 0 26px rgba(0, 168, 255, .55)); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
 }
-.splash-title {
-  font-size: clamp(1.9rem, 6.5vw, 3.3rem); font-weight: 800; letter-spacing: .06em; line-height: 1.1;
-  animation: splashFadeUp .8s .35s cubic-bezier(.22, 1, .36, 1) both;
-}
-.splash-tag {
-  margin: .9rem auto 0; max-width: 560px;
-  color: var(--muted); font-size: clamp(.68rem, 1.9vw, .85rem); font-weight: 600; letter-spacing: .32em;
-  animation: splashFadeUp .8s .55s cubic-bezier(.22, 1, .36, 1) both;
-}
-.splash-loader { margin-top: 2.6rem; animation: splashFadeUp .8s .75s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes splashBreathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.splash-loader { margin-top: 2.4rem; animation: splashFadeUp .8s .55s cubic-bezier(.22, 1, .36, 1) both; }
 .splash-sub { color: #9fb2cc; font-size: .95rem; margin: 0 0 1rem; font-style: italic; }
 .splash-bar {
   width: min(420px, 76vw); height: 7px; margin: 0 auto;
@@ -678,25 +689,25 @@ select.input option { background: var(--panel-2); color: var(--text); }
 }
 .splash-bar-fill {
   height: 100%; width: 0; border-radius: 999px;
-  background: linear-gradient(90deg, #00a8ff, #8b5cf6);
-  box-shadow: 0 0 14px rgba(0, 168, 255, .85), 0 0 30px rgba(139, 92, 246, .55);
+  background: linear-gradient(90deg, #ffd166, #ff9f1c);
+  box-shadow: 0 0 14px rgba(255, 176, 32, .85), 0 0 30px rgba(255, 138, 0, .5);
   transition: width .18s linear;
 }
 .splash-meta {
   width: min(420px, 76vw); margin: .8rem auto 0; display: flex; justify-content: space-between; align-items: center;
   font-size: .74rem; font-weight: 700; letter-spacing: .28em; color: var(--muted);
 }
-.splash-pct { font-family: var(--mono); letter-spacing: .1em; color: #7cc8ff; }
+.splash-pct { font-family: var(--mono); letter-spacing: .1em; color: #ffd166; }
 .splash-loading-text .dot { animation: splashDot 1.2s infinite; }
 .splash-loading-text .dot:nth-child(2) { animation-delay: .2s; }
 .splash-loading-text .dot:nth-child(3) { animation-delay: .4s; }
-@keyframes splashDot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; color: #7cc8ff; } }
+@keyframes splashDot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; color: #ffd166; } }
 @keyframes splashFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .splash.splash-hide { opacity: 0; transform: scale(1.045); visibility: hidden; pointer-events: none; }
 body.splash-lock { overflow: hidden; height: 100vh; }
 @media (prefers-reduced-motion: reduce) {
-  .splash, .splash-inner, .splash-logo, .splash-title, .splash-tag, .splash-loader, .splash-glow { animation: none !important; }
-  .splash-logo, .splash-title, .splash-tag, .splash-loader { opacity: 1; }
+  .splash, .splash-glow, .splash-logo-wrap, .splash-logo-img, .splash-loader { animation: none !important; }
+  .splash-logo-wrap, .splash-loader { opacity: 1; }
   .splash-bar-fill { transition: none; }
   .splash.splash-hide { transition: opacity .2s; }
 }

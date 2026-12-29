@@ -116,6 +116,7 @@
       el.classList.add('splash-hide');
       document.body.classList.remove('splash-lock');
       if (net) net.stop();
+      try { document.dispatchEvent(new CustomEvent('btn:splashdone')); } catch (e) { /* older engines */ }
       setTimeout(function () { el.remove(); }, 750);
     }
     function tick() {
@@ -205,13 +206,27 @@
   });
 
   // ---------- hero network canvas ----------
+  // Starts only after the splash is gone, so the two particle canvases never
+  // animate at the same time (halves the animation cost during the splash).
   var heroCanvas = document.getElementById('netCanvas');
   if (heroCanvas && !reduceMotion) {
-    var hero = runNetCanvas(heroCanvas);
-    window.addEventListener('resize', function () {
-      clearTimeout(heroCanvas._rt);
-      heroCanvas._rt = setTimeout(function () { hero.pause(); }, 200);
-    });
-    window.addEventListener('scroll', function () { hero.pause(); }, { passive: true });
+    var heroStarted = false;
+    var startHero = function () {
+      if (heroStarted) return;
+      heroStarted = true;
+      var hero = runNetCanvas(heroCanvas);
+      window.addEventListener('resize', function () {
+        clearTimeout(heroCanvas._rt);
+        heroCanvas._rt = setTimeout(function () { hero.pause(); }, 200);
+      });
+      window.addEventListener('scroll', function () { hero.pause(); }, { passive: true });
+    };
+    var splashEl = document.getElementById('splash');
+    if (splashEl) {
+      document.addEventListener('btn:splashdone', startHero, { once: true });
+      setTimeout(startHero, 4500); // safety net if the splash logic ever stalls
+    } else {
+      startHero();
+    }
   }
 })();

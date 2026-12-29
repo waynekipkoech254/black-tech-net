@@ -51,6 +51,7 @@ ${noIndex ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="cano
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(ogImage)}">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="preload" as="image" href="/images/logo.jpg" fetchpriority="high">
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -58,9 +59,9 @@ ${noIndex ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="cano
   <canvas id="splashCanvas"></canvas>
   <div class="splash-glow" aria-hidden="true"></div>
   <div class="splash-inner">
-    <div class="splash-logo">${logoMark()}</div>
-    <div class="splash-title">BLACK TECH <span class="grad-text">NET</span></div>
-    <p class="splash-tag">CONNECTING AFRICA THROUGH SMART VPN TECHNOLOGY.</p>
+    <div class="splash-logo-wrap">
+      <img class="splash-logo-img" src="/images/logo.jpg" alt="BLACK TECH NET — Connecting Africa Through Smart VPN Technology" width="702" height="702" decoding="async">
+    </div>
     <div class="splash-loader">
       <p class="splash-sub">Loading your experience...</p>
       <div class="splash-bar"><div class="splash-bar-fill" id="splashBar"></div></div>
