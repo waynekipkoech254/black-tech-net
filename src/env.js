@@ -13,10 +13,15 @@ if (fs.existsSync(envPath)) {
   }
 }
 
+// On serverless platforms the code directory is read-only; the only writable
+// path is /tmp. (For persistent storage use TURSO_* + BLOB_* env vars.)
+const isServerless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
+const defaultDataDir = isServerless ? '/tmp/btn-data' : 'data';
+
 export const config = {
   port: parseInt(process.env.PORT || '3000', 10),
   baseUrl: (process.env.BASE_URL || 'http://localhost:3000').replace(/\/+$/, ''),
-  dataDir: path.resolve(process.cwd(), process.env.DATA_DIR || 'data'),
+  dataDir: path.resolve(process.env.DATA_DIR || defaultDataDir),
   uploadsDir: '',
   thumbsDir: '',
   dbFile: '',
