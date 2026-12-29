@@ -1,7 +1,9 @@
 // BLACK TECH NET - base HTML layout with SEO, Open Graph, nav and footer.
-import { config } from '../env.js';
+import { config, assetVersion } from '../env.js';
 import { esc } from '../utils.js';
 import { icon, logoMark, logoWord, flashHtml } from './partials.js';
+
+const V = `?v=${assetVersion}`; // cache-busting key (see src/env.js)
 
 const NAV_LINKS = [
   { href: '/', label: 'Home', key: 'home' },
@@ -52,8 +54,8 @@ ${noIndex ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="cano
 <meta name="twitter:image" content="${esc(ogImage)}">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="preload" as="image" href="/images/logo.jpg" fetchpriority="high">
-<link rel="stylesheet" href="/css/style.css">
+<link rel="preload" as="image" href="/images/logo.jpg${V}" fetchpriority="high">
+<link rel="stylesheet" href="/css/style.css${V}">
 </head>
 <body>
 <div id="splash" class="splash" aria-hidden="true">
@@ -61,7 +63,7 @@ ${noIndex ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="cano
   <div class="splash-glow" aria-hidden="true"></div>
   <div class="splash-inner">
     <div class="splash-logo-wrap">
-      <img class="splash-logo-img" src="/images/logo.jpg" alt="BLACK TECH NET — Connecting Africa Through Smart VPN Technology" width="702" height="702" decoding="async">
+      <img class="splash-logo-img" src="/images/logo.jpg${V}" alt="BLACK TECH NET — Connecting Africa Through Smart VPN Technology" width="702" height="702" decoding="async">
     </div>
     <div class="splash-loader">
       <p class="splash-sub">Loading your experience...</p>
@@ -140,7 +142,7 @@ ${content}
     </div>
   </div>
 </footer>
-<script src="/js/main.js" defer></script>
+<script src="/js/main.js${V}" defer></script>
 ${scripts.map((s) => `<script src="${s}" defer></script>`).join('\n')}
 </body>
 </html>`;

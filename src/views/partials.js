@@ -1,5 +1,8 @@
 // BLACK TECH NET - reusable UI partials: icons, logo, flags, cards, pagination.
 import { esc, truncate, humanSize, formatNumber, formatDate } from '../utils.js';
+import { assetVersion } from '../env.js';
+
+const V = `?v=${assetVersion}`; // cache-busting key (see src/env.js)
 
 export function icon(name, cls = '') {
   return `<svg class="icon ${cls}" aria-hidden="true" focusable="false"><use href="/img/icons.svg#${name}"></use></svg>`;
@@ -7,12 +10,12 @@ export function icon(name, cls = '') {
 
 /** Official brand emblem (globe + network wings) from the brand image. */
 export function logoMark(cls = '') {
-  return `<img class="logo-mark ${cls}" src="/images/logo-mark.jpg" alt="" width="464" height="276" decoding="async">`;
+  return `<img class="logo-mark ${cls}" src="/images/logo-mark.jpg${V}" alt="" width="464" height="276" decoding="async">`;
 }
 
 /** Full official logo: emblem + tagline + BLACK TECH NET wordmark. */
 export function logoFull(cls = '') {
-  return `<img class="logo-full ${cls}" src="/images/logo.jpg" alt="BLACK TECH NET — Connecting Africa Through Smart VPN Technology" width="702" height="702" decoding="async">`;
+  return `<img class="logo-full ${cls}" src="/images/logo.jpg${V}" alt="BLACK TECH NET — Connecting Africa Through Smart VPN Technology" width="702" height="702" decoding="async">`;
 }
 
 export function logoWord() {

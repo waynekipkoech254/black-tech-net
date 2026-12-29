@@ -105,7 +105,14 @@
     var MIN_MS = 3000;   // splash must remain visible for at least 3 seconds
     var MAX_MS = 12000;  // absolute safety ceiling
     var start = performance.now();
-    var pageReady = document.readyState === 'complete';
+    // main.js is loaded with `defer`, so the DOM is fully parsed by the time
+    // this runs: the page is renderable right away and images keep loading
+    // progressively behind the splash. NEVER wait for the window `load`
+    // event here - on slow mobile connections it fires many seconds later,
+    // which left the splash frozen at 99-100% "LOADING..." (issue reported
+    // on the live site).
+    var pageReady = document.readyState === 'interactive' || document.readyState === 'complete';
+    window.addEventListener('DOMContentLoaded', function () { pageReady = true; });
     window.addEventListener('load', function () { pageReady = true; });
     var net = null;
     if (!reduceMotion) net = runNetCanvas(document.getElementById('splashCanvas'), 34);

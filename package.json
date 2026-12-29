@@ -1,6 +1,6 @@
 {
   "name": "black-tech-net",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "BLACK TECH NET - Connecting Africa Through Smart VPN Technology. Admin-controlled VPN configuration distribution platform covering all 54 African countries.",
   "type": "module",
   "main": "server.js",
@@ -12,7 +12,14 @@
   "engines": {
     "node": ">=22.5.0"
   },
-  "keywords": ["vpn", "africa", "openvpn", "wireguard", "configurations", "black tech net"],
+  "keywords": [
+    "vpn",
+    "africa",
+    "openvpn",
+    "wireguard",
+    "configurations",
+    "black tech net"
+  ],
   "license": "MIT",
   "dependencies": {
     "@libsql/client": "^0.18.0",

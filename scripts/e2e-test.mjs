@@ -74,7 +74,8 @@ async function main() {
   // Splash screen markup
   ok('Splash screen markup present on public pages', r.text.includes('id="splash"') && r.text.includes('splash-bar-fill'));
   ok('Splash shows official logo image', r.text.includes('class="splash-logo-img"') && r.text.includes('/images/logo.jpg'));
-  ok('Splash logo is preloaded (fast first paint)', /rel="preload" as="image" href="\/images\/logo\.jpg"/.test(r.text));
+  ok('Splash logo is preloaded (fast first paint)', /rel="preload" as="image" href="\/images\/logo\.jpg\?v=/.test(r.text));
+  ok('Static assets are cache-busted (?v= version)', r.text.includes(`/css/style.css?v=`) && r.text.includes(`/js/main.js?v=`) && r.text.includes('/images/logo-mark.jpg?v='));
   ok('Splash shows required text', r.text.includes('Loading your experience...') && r.text.includes('LOADING'));
   ok('Splash has noscript fallback (SEO/a11y safe)', r.text.includes('<noscript>') && r.text.includes('#splash{display:none'));
   ok('Splash markup appears exactly once', (r.text.match(/id="splash"/g) || []).length === 1);

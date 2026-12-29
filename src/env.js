@@ -18,6 +18,15 @@ if (fs.existsSync(envPath)) {
 const isServerless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
 const defaultDataDir = isServerless ? '/tmp/btn-data' : 'data';
 
+// Cache-busting version for static assets. Browsers cache CSS/JS for 30 days,
+// so every deploy that changes them MUST bump "version" in package.json -
+// the URL changes (?v=1.2.0) and visitors get the new files instantly.
+let pkgVersion = '0';
+try {
+  pkgVersion = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version || '0';
+} catch { /* keep default */ }
+export const assetVersion = pkgVersion;
+
 export const config = {
   port: parseInt(process.env.PORT || '3000', 10),
   baseUrl: (process.env.BASE_URL || 'http://localhost:3000').replace(/\/+$/, ''),

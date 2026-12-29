@@ -3,6 +3,7 @@
 import { esc, formatNumber, formatDate, timeAgo, humanSize } from '../utils.js';
 import { COUNTRIES } from '../countries.js';
 import { PROTOCOLS } from './configs.js';
+import { assetVersion } from '../env.js';
 import { icon, flagImg, logoMark, emptyState } from './partials.js';
 import { ALLOWED_CONFIG_EXTS, ALLOWED_IMAGE_EXTS, MAX_CONFIG_SIZE, MAX_IMAGE_SIZE } from '../security.js';
 
@@ -27,7 +28,7 @@ export function renderAdmin(ctx, page) {
 <meta name="theme-color" content="#05060a">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/style.css?v=${assetVersion}">
 </head>
 <body class="admin-body">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -47,8 +48,8 @@ export function renderAdmin(ctx, page) {
     <main id="main" class="admin-main">${content}</main>
   </div>
 </div>
-<script src="/js/main.js" defer></script>
-<script src="/js/admin.js" defer></script>
+<script src="/js/main.js?v=${assetVersion}" defer></script>
+<script src="/js/admin.js?v=${assetVersion}" defer></script>
 </body>
 </html>`;
 }
