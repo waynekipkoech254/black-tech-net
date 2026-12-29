@@ -16,7 +16,7 @@
   "license": "MIT",
   "dependencies": {
     "@libsql/client": "^0.18.0",
-    "@vercel/blob": "^1.5.1"
+    "@vercel/blob": "^3.0.1"
   },
   "comments": {
     "note": "The application core is zero-dependency. The two packages above are lazily imported ONLY in serverless mode (Turso database / Vercel Blob storage). Local `node server.js` runs without installing them."

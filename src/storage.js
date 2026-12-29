@@ -44,8 +44,8 @@ export async function saveFile(ref, data) {
       '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
       '.webp': 'image/webp', '.gif': 'image/gif'
     }[ext] || 'application/octet-stream';
-    await put(ref, data, { access: 'public', contentType, allowOverwrite: false });
-    return ref;
+    const result = await put(ref, data, { access: 'public', contentType, addRandomSuffix: false, allowOverwrite: false });
+    return result.pathname;
   }
   const abs = localAbs(ref);
   fs.mkdirSync(path.dirname(abs), { recursive: true });
