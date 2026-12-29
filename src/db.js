@@ -189,6 +189,11 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   is_handled INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
 `;
 
 // ---------------------------------------------------------------------------
@@ -351,17 +356,29 @@ export async function initDb() {
   }
 
   await exec(SCHEMA);
-  await seedCountries();
+  // Seeding is fault-tolerant: on serverless platforms two cold starts can
+  // race. UNIQUE constraints plus the settings marker make it idempotent.
+  await seedCountries().catch((e) => console.error('[seed:countries]', e.message));
   const adminId = await ensureAdmin();
-  const fresh = (await get('SELECT COUNT(*) AS c FROM configurations')).c === 0;
-  if (fresh && config.seedDemo) await seedDemoContent(adminId);
+  if (config.seedDemo) {
+    // Atomic claim: only the first instance to run seeds demo content.
+    const claim = await run("INSERT OR IGNORE INTO settings (key, value) VALUES ('content_seeded', ?)", new Date().toISOString())
+      .catch(() => ({ changes: 0 }));
+    if (claim.changes > 0) {
+      await seedDemoContent(adminId).catch((e) => console.error('[seed:demo]', e.message));
+    }
+  }
 }
 
 async function seedCountries() {
   const count = (await get('SELECT COUNT(*) AS c FROM countries')).c;
   if (count > 0) return;
   for (const c of COUNTRIES) {
-    await run('INSERT INTO countries (code, name, region, flag_emoji) VALUES (?,?,?,?)', c.code, c.name, c.region, c.emoji);
+    try {
+      await run('INSERT INTO countries (code, name, region, flag_emoji) VALUES (?,?,?,?)', c.code, c.name, c.region, c.emoji);
+    } catch (e) {
+      if (!String(e.message).includes('UNIQUE')) throw e; // another instance already inserted it
+    }
   }
   console.log(`[seed] Inserted ${COUNTRIES.length} African countries.`);
 }
@@ -369,19 +386,26 @@ async function seedCountries() {
 async function ensureAdmin() {
   let admin = await get("SELECT id, username FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
   if (!admin) {
-    const info = await run('INSERT INTO users (username, email, password_hash, role, created_at) VALUES (?,?,?,?,?)',
-      config.adminUsername, config.adminEmail, hashPassword(config.adminPassword), 'admin', nowISO());
-    const id = info.lastInsertRowid;
-    await run('INSERT INTO administrators (user_id, permissions, assigned_at, assigned_by) VALUES (?,?,?,?)',
-      id, 'all', nowISO(), null);
-    console.log('================================================================');
-    console.log('  Administrator account created (first boot)');
-    console.log(`  Username: ${config.adminUsername}`);
-    console.log(`  Email:    ${config.adminEmail}`);
-    console.log('  Password: (value of ADMIN_PASSWORD, default "Admin@BTN2026")');
-    console.log('  >> Change this password immediately after first login. <<');
-    console.log('================================================================');
-    await logActivity(id, 'admin_account_created', `Administrator "${config.adminUsername}" provisioned`, 'system');
+    let id;
+    try {
+      const info = await run('INSERT INTO users (username, email, password_hash, role, created_at) VALUES (?,?,?,?,?)',
+        config.adminUsername, config.adminEmail, hashPassword(config.adminPassword), 'admin', nowISO());
+      id = info.lastInsertRowid;
+      await run('INSERT INTO administrators (user_id, permissions, assigned_at, assigned_by) VALUES (?,?,?,?)',
+        id, 'all', nowISO(), null);
+      console.log('================================================================');
+      console.log('  Administrator account created (first boot)');
+      console.log(`  Username: ${config.adminUsername}`);
+      console.log(`  Email:    ${config.adminEmail}`);
+      console.log('  Password: (value of ADMIN_PASSWORD, default "Admin@BTN2026")');
+      console.log('  >> Change this password immediately after first login. <<');
+      console.log('================================================================');
+      await logActivity(id, 'admin_account_created', `Administrator "${config.adminUsername}" provisioned`, 'system');
+    } catch (e) {
+      if (!String(e.message).includes('UNIQUE')) throw e;
+      admin = await get("SELECT id, username FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
+      return admin.id;
+    }
     admin = { id, username: config.adminUsername };
   }
   return admin.id;
