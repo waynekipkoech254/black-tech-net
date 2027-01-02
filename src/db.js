@@ -59,7 +59,7 @@ export async function flushBlobDb() {
   if (blobFlushTimer) { clearTimeout(blobFlushTimer); blobFlushTimer = null; }
   if (blobFlushPromise) return blobFlushPromise;
   blobFlushPromise = (async () => {
-    const { saveDbFile, pruneGenerations } = await import('./blob-db.js');
+    const { saveDbFile } = await import('./blob-db.js');
     try {
       // Ensure WAL is checkpointed so the main .db file is complete.
       try { localDb.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch { /* ignore */ }
@@ -72,7 +72,6 @@ export async function flushBlobDb() {
       }
       blobGen = result;
       blobDirty = false;
-      pruneGenerations().catch(() => {});
       return true;
     } catch (e) {
       console.error('[blob-db:save]', e.message);
@@ -432,7 +431,9 @@ export async function initDb() {
     // Serverless + Blob token (no Turso): persist the SQLite file in Vercel
     // Blob so accounts/uploads survive instance recycling. Local dev and
     // Docker keep using the plain on-disk file.
-    if (!!process.env.BLOB_READ_WRITE_TOKEN && (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME)) {
+    const onServerless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME
+      || config.dataDir.startsWith('/tmp');
+    if (!!process.env.BLOB_READ_WRITE_TOKEN && onServerless) {
       try {
         const { loadDbFile } = await import('./blob-db.js');
         blobGen = await loadDbFile(config.dbFile);
@@ -519,28 +520,34 @@ async function seedDemoContent(adminId) {
 
   const configIds = [];
   for (const d of DEMO_CONFIGS) {
-    const content = d.content();
-    const stored = await saveFile(`configs/demo-${randomHex(10)}${d.ext}`, Buffer.from(content, 'utf8'));
-    const slug = `${slugify(d.title)}-${randomHex(3)}`;
-    const info = await run(`
-      INSERT INTO configurations
-        (slug, title, country_id, protocol, file_format, original_filename, stored_filename,
-         file_size, mime_type, checksum, description, compatibility, thumbnail,
-         published, featured, download_count, uploaded_by, created_at, updated_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-      slug, d.title, countryIdByCode[d.country], d.protocol, d.ext.slice(1).toUpperCase(),
-      slugify(d.title) + d.ext, stored, Buffer.byteLength(content), 'application/octet-stream',
-      sha256Hex(content), d.desc, d.compat, null,
-      1, d.featured ? 1 : 0, d.downloads, adminId, daysAgoISO(d.days), daysAgoISO(d.days));
-    configIds.push({ id: info.lastInsertRowid, title: d.title });
-    await logActivity(adminId, 'config_uploaded', `${adminName} uploaded "${d.title}" (${d.protocol})`, 'system');
+    // Fault-tolerant per config: a storage failure for one file must not
+    // abort seeding of the remaining demo content.
+    try {
+      const content = d.content();
+      const stored = await saveFile(`configs/demo-${randomHex(10)}${d.ext}`, Buffer.from(content, 'utf8'));
+      const slug = `${slugify(d.title)}-${randomHex(3)}`;
+      const info = await run(`
+        INSERT INTO configurations
+          (slug, title, country_id, protocol, file_format, original_filename, stored_filename,
+           file_size, mime_type, checksum, description, compatibility, thumbnail,
+           published, featured, download_count, uploaded_by, created_at, updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        slug, d.title, countryIdByCode[d.country], d.protocol, d.ext.slice(1).toUpperCase(),
+        slugify(d.title) + d.ext, stored, Buffer.byteLength(content), 'application/octet-stream',
+        sha256Hex(content), d.desc, d.compat, null,
+        1, d.featured ? 1 : 0, d.downloads, adminId, daysAgoISO(d.days), daysAgoISO(d.days));
+      configIds.push({ id: info.lastInsertRowid, title: d.title });
+      await logActivity(adminId, 'config_uploaded', `${adminName} uploaded "${d.title}" (${d.protocol})`, 'system');
+    } catch (e) {
+      console.error(`[seed:demo] Skipped "${d.title}":`, e.message);
+    }
   }
 
   // Demo user activity: favourites, downloads, notifications
   for (const c of configIds.slice(0, 3)) {
     await run('INSERT INTO favorites (user_id, config_id, created_at) VALUES (?,?,?)', demoUserId, c.id, daysAgoISO(5));
   }
-  for (const c of [configIds[0], configIds[4], configIds[2]]) {
+  for (const c of [configIds[0], configIds[4], configIds[2]].filter(Boolean)) {
     await run('INSERT INTO downloads (config_id, user_id, ip_address, user_agent, downloaded_at) VALUES (?,?,?,?,?)',
       c.id, demoUserId, '41.90.64.12', 'Mozilla/5.0 (Android) BLACK TECH NET demo', daysAgoISO(2));
   }

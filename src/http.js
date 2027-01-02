@@ -323,11 +323,10 @@ export function createApp({ publicDir, notFoundHandler, errorHandler, middleware
       ctx.params = matched.params;
       await matched.handler(ctx);
       // Serverless durability: persist any DB writes made during this
-      // request before the function can be frozen/recycled. No-op in
-      // local/Turso modes. Errors are logged, never fail the response.
-      if (ctx.method !== 'GET' && ctx.method !== 'HEAD') {
-        try { await flushBlobDb(); } catch (e) { console.error('[blob-db:flush]', e.message); }
-      }
+      // request before the function can be frozen/recycled (downloads and
+      // session refreshes write on GET too). No-op when nothing changed or
+      // in local/Turso modes. Errors are logged, never fail the response.
+      try { await flushBlobDb(); } catch (e) { console.error('[blob-db:flush]', e.message); }
       if (!res.writableEnded) {
         res.writeHead(204);
         res.end();
