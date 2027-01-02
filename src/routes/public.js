@@ -1,6 +1,6 @@
 // BLACK TECH NET - public routes: home, countries, configurations browser,
 // configuration details, static pages, contact form, sitemap & robots.
-import { get, all, run, logActivity } from '../db.js';
+import { get, all, run, logActivity, dbMode } from '../db.js';
 import { renderPage } from '../views/layout.js';
 import { homeView } from '../views/home.js';
 import { countriesView, countryView } from '../views/countries.js';
@@ -225,5 +225,16 @@ ${configUrls.join('\n')}
       FROM configurations c JOIN countries co ON co.id = c.country_id
       WHERE ${where.join(' AND ')} ORDER BY c.created_at DESC LIMIT ?`, ...params, limit);
     ctx.json({ results: rows, count: rows.length });
+  });
+
+  // ------------------------------------------------------------- health check
+  app.get('/healthz', async (ctx) => {
+    try {
+      const configs = (await get('SELECT COUNT(*) c FROM configurations WHERE published=1')).c;
+      const countries = (await get('SELECT COUNT(*) c FROM countries')).c;
+      ctx.json({ status: 'ok', database: dbMode(), configs: Number(configs), countries: Number(countries), time: new Date().toISOString() });
+    } catch (e) {
+      ctx.json({ status: 'error', database: dbMode(), error: String(e.message || e) }, 500);
+    }
   });
 }

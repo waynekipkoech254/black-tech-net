@@ -1,6 +1,9 @@
 // BLACK TECH NET - database layer (async dual-mode facade).
 //  - local mode : node:sqlite DatabaseSync (default, zero dependencies)
 //  - turso mode : @libsql/client (hosted SQLite — used on Vercel/serverless)
+//  - blob mode  : node:sqlite file persisted (encrypted) in Vercel Blob —
+//                 used on Vercel when Turso is not configured, so data
+//                 survives serverless instance recycling (see blob-db.js)
 // The SQL schema and every query are identical in both modes.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,8 +18,85 @@ let localDb = null;      // node:sqlite DatabaseSync
 let turso = null;         // @libsql/client remote client
 const stmtCache = new Map();
 
+// ---- Blob persistence state (serverless only; null/inert locally) ---------
+let blobGen = null;            // last generation loaded/saved by this instance
+let blobFlushTimer = null;
+let blobFlushPromise = null;
+let blobDirty = false;
+
+function isBlobMode() {
+  return blobGen !== null;
+}
+
+function markDirty() {
+  if (!isBlobMode()) return;
+  blobDirty = true;
+  // Debounce: coalesce bursts of writes (e.g. seeding) into one upload.
+  if (blobFlushTimer) clearTimeout(blobFlushTimer);
+  blobFlushTimer = setTimeout(() => { flushBlobDb().catch((e) => console.error('[blob-db]', e.message)); }, 250);
+  if (typeof blobFlushTimer.unref === 'function') blobFlushTimer.unref();
+}
+
+async function reloadLocalDb() {
+  const { loadDbFile } = await import('./blob-db.js');
+  try { localDb.close(); } catch { /* already closed */ }
+  stmtCache.clear();
+  blobGen = await loadDbFile(config.dbFile);
+  const { DatabaseSync } = await import('node:sqlite');
+  localDb = new DatabaseSync(config.dbFile);
+  localDb.exec('PRAGMA journal_mode = WAL');
+  localDb.exec('PRAGMA foreign_keys = ON');
+  localDb.exec('PRAGMA busy_timeout = 5000');
+}
+
+/**
+ * Upload the current SQLite file to Blob. If another instance has written
+ * newer data, reload from Blob instead of overwriting it (returns false).
+ * Must be awaited after mutations that need to be durable before responding.
+ */
+export async function flushBlobDb() {
+  if (!isBlobMode() || !blobDirty) return true;
+  if (blobFlushTimer) { clearTimeout(blobFlushTimer); blobFlushTimer = null; }
+  if (blobFlushPromise) return blobFlushPromise;
+  blobFlushPromise = (async () => {
+    const { saveDbFile, pruneGenerations } = await import('./blob-db.js');
+    try {
+      // Ensure WAL is checkpointed so the main .db file is complete.
+      try { localDb.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch { /* ignore */ }
+      let result = await saveDbFile(config.dbFile, blobGen);
+      if (result === false) {
+        console.warn('[blob-db] Newer generation found remotely - reloading.');
+        await reloadLocalDb();
+        blobDirty = false;
+        return false;
+      }
+      blobGen = result;
+      blobDirty = false;
+      pruneGenerations().catch(() => {});
+      return true;
+    } catch (e) {
+      console.error('[blob-db:save]', e.message);
+      // One retry for transient network errors.
+      try {
+        const result = await saveDbFile(config.dbFile, blobGen);
+        if (result !== false) { blobGen = result; blobDirty = false; return true; }
+        await reloadLocalDb();
+        blobDirty = false;
+        return false;
+      } catch (e2) {
+        console.error('[blob-db:save:retry]', e2.message);
+        return false;
+      }
+    } finally {
+      blobFlushPromise = null;
+    }
+  })();
+  return blobFlushPromise;
+}
+
 export function dbMode() {
-  return turso ? 'turso' : 'local';
+  if (turso) return 'turso';
+  return isBlobMode() ? 'blob' : 'local';
 }
 
 /** Run a statement. Returns { changes, lastInsertRowid }. */
@@ -29,6 +109,7 @@ export async function run(sql, ...params) {
     };
   }
   const r = prepare(sql).run(...params);
+  if (Number(r.changes ?? 0) > 0) markDirty();
   return { changes: Number(r.changes ?? 0), lastInsertRowid: Number(r.lastInsertRowid) };
 }
 
@@ -54,6 +135,7 @@ export async function all(sql, ...params) {
 export async function exec(sql) {
   if (turso) return turso.executeMultiple(sql);
   localDb.exec(sql);
+  markDirty();
 }
 
 function prepare(sql) {
@@ -347,12 +429,25 @@ export async function initDb() {
     console.log('[db] Remote libSQL / Turso mode (persistent hosted database).');
   } else {
     fs.mkdirSync(config.dataDir, { recursive: true });
+    // Serverless + Blob token (no Turso): persist the SQLite file in Vercel
+    // Blob so accounts/uploads survive instance recycling. Local dev and
+    // Docker keep using the plain on-disk file.
+    if (!!process.env.BLOB_READ_WRITE_TOKEN && (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME)) {
+      try {
+        const { loadDbFile } = await import('./blob-db.js');
+        blobGen = await loadDbFile(config.dbFile);
+        console.log(`[db] Blob-persisted SQLite mode (generation ${blobGen}).`);
+      } catch (e) {
+        console.error('[db] Blob load failed, falling back to ephemeral local file:', e.message);
+        blobGen = null;
+      }
+    }
     const { DatabaseSync } = await import('node:sqlite');
     localDb = new DatabaseSync(config.dbFile);
     localDb.exec('PRAGMA journal_mode = WAL');
     localDb.exec('PRAGMA foreign_keys = ON');
     localDb.exec('PRAGMA busy_timeout = 5000');
-    console.log(`[db] Local SQLite mode (${config.dbFile}).`);
+    if (!isBlobMode()) console.log(`[db] Local SQLite mode (${config.dbFile}).`);
   }
 
   await exec(SCHEMA);
@@ -368,6 +463,8 @@ export async function initDb() {
       await seedDemoContent(adminId).catch((e) => console.error('[seed:demo]', e.message));
     }
   }
+  // Persist first-boot seeding immediately so the next cold start reuses it.
+  if (isBlobMode()) await flushBlobDb();
 }
 
 async function seedCountries() {

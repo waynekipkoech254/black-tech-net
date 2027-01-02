@@ -99,16 +99,23 @@ security model — only the storage drivers differ.
 ### Vercel (serverless)
 
 Serverless platforms don't persist local files between invocations, so the
-Vercel deployment uses two managed services:
+Vercel deployment persists everything in **Vercel Blob** by default:
 
-- **Turso** (libSQL) — a hosted SQLite database. Same SQL dialect, so the
-  schema and every query stay identical. Free tier: 9 GB storage.
-- **Vercel Blob** — persistent object storage for the administrator's uploaded
-  configuration files and thumbnails. Free tier: 1 GB (thousands of configs).
+- **Database** (`src/blob-db.js`) — the SQLite file is stored *encrypted*
+  (AES-256-GCM, key derived from `BLOB_READ_WRITE_TOKEN`) as
+  `system/blacktech.db.enc`, with a generation counter
+  (`system/db-gen-*.json`) so concurrent instances reload instead of
+  overwriting newer data. Writes are flushed before the response completes,
+  so accounts, sessions, uploads and history survive instance recycling.
+  Check `GET /healthz` — it reports `"database": "blob"` when active.
+- **Uploaded files** — administrator configuration files and thumbnails in
+  Blob (`configs/…`, `thumbs/…`). Free tier: 1 GB (thousands of configs).
 
-**Already deployed** at https://black-tech-net.vercel.app (uploads persist in
-Vercel Blob). To attach the persistent database and make user accounts,
-configurations and history survive instance recycling:
+**Already deployed** at https://black-tech-net.vercel.app with the Blob
+database active — no extra setup needed beyond the Blob store and
+`BLOB_READ_WRITE_TOKEN`.
+
+**Optional upgrade — Turso** (hosted SQLite, better for high write volume):
 
 1. Create a free database at [turso.tech](https://turso.tech):
    ```bash
@@ -119,11 +126,12 @@ configurations and history survive instance recycling:
 2. In the Vercel project → Settings → Environment Variables, add:
    - `TURSO_DATABASE_URL` = the `libsql://…` URL
    - `TURSO_AUTH_TOKEN` = the token
-3. Redeploy. The app detects Turso automatically, creates all tables and
-   seeds (54 countries, admin account, demo content) on first boot.
+3. Redeploy. The app detects Turso automatically (it takes priority over
+   the Blob database), creates all tables and seeds (54 countries, admin
+   account, demo content) on first boot.
 
-Without Turso the site still works fully, but the database lives in the
-function's `/tmp` (ephemeral per instance) — fine for previews, not production.
+Without either Turso or Blob the site still works, but the database lives
+in the function's `/tmp` (ephemeral per instance) — fine for previews only.
 
 **Fresh deployment steps:**
 

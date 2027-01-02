@@ -6,6 +6,7 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { parseMultipart } from './multipart.js';
 import { config } from './env.js';
+import { flushBlobDb } from './db.js';
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -321,6 +322,12 @@ export function createApp({ publicDir, notFoundHandler, errorHandler, middleware
       }
       ctx.params = matched.params;
       await matched.handler(ctx);
+      // Serverless durability: persist any DB writes made during this
+      // request before the function can be frozen/recycled. No-op in
+      // local/Turso modes. Errors are logged, never fail the response.
+      if (ctx.method !== 'GET' && ctx.method !== 'HEAD') {
+        try { await flushBlobDb(); } catch (e) { console.error('[blob-db:flush]', e.message); }
+      }
       if (!res.writableEnded) {
         res.writeHead(204);
         res.end();
@@ -328,6 +335,7 @@ export function createApp({ publicDir, notFoundHandler, errorHandler, middleware
     } catch (err) {
       const status = err instanceof HttpError ? err.status : 500;
       if (status >= 500) console.error(`[error] ${ctx.method} ${ctx.path}:`, err);
+      try { await flushBlobDb(); } catch { /* best effort on error paths too */ }
       if (errorHandler) return errorHandler(ctx, err, status);
       if (!res.headersSent) ctx.json({ error: err.message || 'Server error' }, status);
       else res.end();
